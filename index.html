@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>On-Gi · 온기 — 인터랙티브 프로토타입</title>
+<template id="__bundler_thumbnail" data-bg-color="#F5F1E6">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(600 400)">
+      <circle r="220" fill="none" stroke="#4FB89E" stroke-width="6" opacity="0.35"/>
+      <circle r="140" fill="none" stroke="#4FB89E" stroke-width="6" opacity="0.65"/>
+      <circle r="70" fill="#4FB89E" opacity="0.2"/>
+      <circle r="22" fill="#2E7D68"/>
+    </g>
+    <text x="600" y="700" font-family="sans-serif" font-size="42" font-weight="700" text-anchor="middle" fill="#1F2A3A">On-Gi · 온기</text>
+  </svg>
+</template>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  body {
+    background: var(--ongi-paper);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 800px 600px at 80% -10%, rgba(79,184,158,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at -10% 110%, rgba(217,184,140,0.13), transparent 65%);
+  }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 64px 48px 96px; }
+
+  /* Header */
+  .brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; }
+  .logo-mark {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--ongi-paper-3);
+    position: relative; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(31,42,58,0.08);
+  }
+  .logo-mark::before, .logo-mark::after {
+    content: ''; position: absolute; border-radius: 999px; border: 1.5px solid var(--ongi-mint);
+  }
+  .logo-mark::before { width: 28px; height: 28px; opacity: 0.5; }
+  .logo-mark::after { width: 16px; height: 16px; opacity: 0.85; }
+  .logo-mark .dot { width: 6px; height: 6px; background: var(--ongi-mint); border-radius: 50%; position: relative; z-index: 2; }
+  .brand-name {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--ongi-ink);
+    display: flex; align-items: baseline; gap: 2px;
+  }
+  .brand-name .gi { color: var(--ongi-mint); }
+  .brand-name .ko { color: var(--ongi-ink-3); font-size: 14px; font-weight: 500; margin-left: 8px; }
+
+  .hero { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: end; margin-bottom: 56px; }
+  .hero h1 {
+    font-size: clamp(40px, 5vw, 64px); line-height: 1.05; letter-spacing: -0.035em;
+    font-weight: 700; margin: 0 0 22px; color: var(--ongi-ink);
+  }
+  .hero h1 em { font-style: normal; color: var(--ongi-mint-deep); }
+  .hero .tagline { color: var(--ongi-ink-2); font-size: 18px; max-width: 560px; line-height: 1.55; }
+  .hero .meta {
+    color: var(--ongi-ink-3); font-size: 13px; font-weight: 500;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    border-left: 1px solid rgba(31,42,58,0.10); padding-left: 24px;
+  }
+  .hero .meta .pill {
+    padding: 6px 12px; border-radius: 999px; background: rgba(79,184,158,0.12); color: var(--ongi-mint-deep);
+    font-weight: 600; letter-spacing: 0.02em;
+  }
+
+  /* Section */
+  .sect-title {
+    text-transform: uppercase; font-size: 12px; letter-spacing: 0.16em; color: var(--ongi-ink-3);
+    font-weight: 600; margin: 0 0 24px;
+  }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 980px) { .cards { grid-template-columns: 1fr; } }
+
+  .card {
+    position: relative; border-radius: 28px; padding: 32px 28px 28px;
+    background: var(--ongi-white);
+    box-shadow: 0 1px 0 rgba(31,42,58,0.04), 0 24px 60px -28px rgba(31,42,58,0.18);
+    overflow: hidden; display: flex; flex-direction: column;
+    text-decoration: none; color: inherit;
+    transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.4s;
+    min-height: 540px;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(31,42,58,0.04), 0 40px 80px -28px rgba(31,42,58,0.28); }
+
+  .card .role {
+    font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 700;
+    color: var(--ongi-ink-3);
+  }
+  .card h2 { font-size: 30px; letter-spacing: -0.025em; margin: 8px 0 6px; font-weight: 700; }
+  .card .sub { font-size: 14px; color: var(--ongi-ink-3); margin-bottom: 22px; }
+
+  .preview-frame {
+    flex: 1; border-radius: 22px; position: relative; overflow: hidden;
+    margin-bottom: 22px; min-height: 280px;
+    border: 1px solid rgba(31,42,58,0.06);
+  }
+
+  /* Parent preview */
+  .preview-parent { background: linear-gradient(170deg, #FBF5EC 0%, #F5F1E6 100%); padding: 22px; }
+  .preview-parent .greet { font-size: 22px; font-weight: 700; color: var(--ongi-ink); letter-spacing: -0.02em; line-height: 1.2; }
+  .preview-parent .greet .sm { font-size: 13px; color: var(--ongi-ink-3); font-weight: 500; display: block; margin-top: 2px; }
+  .preview-parent .tile {
+    margin-top: 16px; background: var(--ongi-white);
+    border-radius: 18px; padding: 16px; box-shadow: 0 2px 10px rgba(31,42,58,0.05);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .preview-parent .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#F4C7B0,#D9B88C); flex-shrink: 0; }
+  .preview-parent .tile .t { font-weight: 600; font-size: 14px; }
+  .preview-parent .tile .d { font-size: 12px; color: var(--ongi-ink-3); margin-top: 2px; }
+  .preview-parent .q {
+    margin-top: 12px; background: var(--ongi-mint-deep); color: white;
+    border-radius: 18px; padding: 16px; font-size: 15px; line-height: 1.4; font-weight: 500;
+  }
+  .preview-parent .q small { display: block; opacity: 0.7; font-size: 11px; margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+
+  /* Child preview */
+  .preview-child { background: linear-gradient(170deg,#EDF7F4 0%,#FFFFFF 60%); padding: 22px; }
+  .preview-child .head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ongi-ink-3); font-weight: 500; }
+  .preview-child .h2 { font-size: 20px; font-weight: 700; margin: 6px 0 16px; letter-spacing: -0.02em; }
+  .preview-child .status {
+    background: var(--ongi-white); border-radius: 18px; padding: 14px;
+    box-shadow: 0 2px 10px rgba(31,42,58,0.05); display: flex; gap: 12px; align-items: center;
+  }
+  .preview-child .status .emoji { font-size: 32px; }
+  .preview-child .status .lbl { font-size: 12px; color: var(--ongi-ink-3); }
+  .preview-child .status .val { font-size: 16px; font-weight: 700; }
+  .preview-child .new {
+    background: var(--ongi-mint); color: white; margin-top: 12px;
+    border-radius: 18px; padding: 14px; font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .preview-child .new .badge { background: white; color: var(--ongi-mint-deep); font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+  .preview-child .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .preview-child .mini > div { background: var(--ongi-paper-2); border-radius: 14px; padding: 10px 12px; font-size: 12px; }
+  .preview-child .mini > div b { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  /* B2G preview */
+  .preview-b2g { background: #0F1A2B; padding: 0; color: white; display: flex; flex-direction: column; }
+  .preview-b2g .topbar { padding: 10px 14px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .preview-b2g .topbar .dot { width: 8px; height: 8px; border-radius: 50%; background: #4FB89E; }
+  .preview-b2g .body { padding: 16px; flex: 1; }
+  .preview-b2g .b-h { font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  .preview-b2g .b-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-bottom: 6px; }
+  .preview-b2g .b-row .p { font-size: 10px; padding: 3px 7px; border-radius: 999px; font-weight: 700; }
+  .preview-b2g .b-row .p.p1 { background: rgba(192,57,43,0.20); color: #FF8276; }
+  .preview-b2g .b-row .p.p2 { background: rgba(216,138,44,0.20); color: #F1B26E; }
+  .preview-b2g .b-row .n { flex: 1; font-size: 12px; font-weight: 600; }
+  .preview-b2g .b-row .s { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* CTA */
+  .cta {
+    display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px;
+    border-radius: 999px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em;
+  }
+  .cta-parent { background: var(--ongi-sand); color: var(--ongi-ink); }
+  .cta-child { background: var(--ongi-mint); color: white; }
+  .cta-b2g { background: var(--ongi-slate); color: white; }
+  .cta svg { width: 16px; height: 16px; }
+
+  /* Stats strip */
+  .strip {
+    margin-top: 80px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    border-top: 1px solid rgba(31,42,58,0.10); border-bottom: 1px solid rgba(31,42,58,0.10);
+  }
+  .strip > div { padding: 22px 24px; border-right: 1px solid rgba(31,42,58,0.08); }
+  .strip > div:last-child { border-right: 0; }
+  .strip .k { font-size: 11px; color: var(--ongi-ink-3); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; }
+  .strip .v { font-size: 28px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+  .strip .v small { font-size: 14px; color: var(--ongi-ink-3); font-weight: 500; margin-left: 4px; }
+
+  /* Footer */
+  .foot { margin-top: 32px; color: var(--ongi-ink-4); font-size: 12px; display: flex; justify-content: space-between; }
+  .foot a { color: var(--ongi-ink-3); text-decoration: none; }
+
+  /* Sub badges in cards */
+  .badge-list { display: flex; gap: 6px; flex-wrap: wrap; margin-top: -8px; margin-bottom: 16px; }
+  .badge-list span { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(31,42,58,0.05); color: var(--ongi-ink-2); font-weight: 500; }
+
+  .arrow { font-size: 18px; line-height: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand-row">
+    <div class="logo-mark"><div class="dot"></div></div>
+    <div class="brand-name">On<span class="gi">·</span>Gi<span class="ko">온기 · 시니어 생애기록 OS</span></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>사라지지 않는 <em>온기</em>를,<br/>매일 곁에.</h1>
+      <p class="tagline">어머니의 하루를 듣고, 자녀의 마음을 잇고, 사회복지사가 안심하고 일하는 — 세 개의 앱이 하나의 흐름으로 이어집니다. 아래 카드에서 원하는 시점으로 들어가세요.</p>
+    </div>
+    <div class="meta">
+      <span class="pill">v8 · 2026.05.21</span>
+      <span>Phase 1 MVP · 3 Apps Interactive</span>
+      <span>Pre-Series A · 92억</span>
+    </div>
+  </section>
+
+  <h3 class="sect-title">三 Three Apps · One Story</h3>
+
+  <div class="cards">
+    <!-- PARENT -->
+    <a class="card" href="parent-app.html">
+      <span class="role">어머니 · Parent</span>
+      <h2>어머니 앱</h2>
+      <div class="sub">시니어 친화 UX · 잠금화면 위젯 · 사진 회상 질문</div>
+      <div class="badge-list"><span>25 화면</span><span>iOS</span><span>큰 글씨 17pt+</span></div>
+      <div class="preview-frame preview-parent">
+        <div class="greet">안녕하세요,<br/>김순자 어머니<span class="sm">☀ 오늘 맑음 · 18°C</span></div>
+        <div class="q">
+          <small>오늘의 이야기</small>
+          "엄마, 스무 살에 서울 처음<br/>오셨을 때 어떠셨어요?"
+        </div>
+        <div class="tile">
+          <div class="avatar"></div>
+          <div>
+            <div class="t">딸 원영이 보냈어요</div>
+            <div class="d">사진 3장 · 방금 도착</div>
+          </div>
+        </div>
+      </div>
+      <span class="cta cta-parent">앱 열기 <span class="arrow">→</span></span>
+    </a>
+
+    <!-- CHILD -->
+    <a class="card" href="child-app.html">
+      <span class="role">자녀 · Child</span>
+      <h2>자녀 앱</h2>
+      <div class="sub">오늘의 어머니 · 자서전 모음 · 정서 + 객관 기록</div>
+      <div class="badge-list"><span>23 화면</span><span>iOS</span><span>AI 질문 엔진</span></div>
+      <div class="preview-frame preview-child">
+        <div class="head"><span>오늘의 어머니</span><span>07:15</span></div>
+        <div class="h2">김순자 어머니</div>
+        <div class="status">
+          <div class="emoji">😊</div>
+          <div>
+            <div class="lbl">오늘 컨디션</div>
+            <div class="val">좋아요</div>
+          </div>
+        </div>
+        <div class="new">
+          <span class="badge">NEW</span>
+          어머니의 새 이야기 도착 · 5분 04초
+        </div>
+        <div class="mini">
+          <div>💊 약 복용 <b>1/3</b></div>
+          <div>📞 통화 <b>3일 전</b></div>
+        </div>
+      </div>
+      <span class="cta cta-child">앱 열기 <span class="arrow">→</span></span>
+    </a>
+
+    <!-- B2G -->
+    <a class="card" href="b2g-dashboard.html">
+      <span class="role">B2G · 관제 OS</span>
+      <h2>관제 대시보드</h2>
+      <div class="sub">전담사회복지사 워크플로 · P1-P4 · 4개 공식 SSO</div>
+      <div class="badge-list"><span>D01 Hero</span><span>Desktop</span><span>★ MVP</span></div>
+      <div class="preview-frame preview-b2g">
+        <div class="topbar"><div class="dot"></div>관제 대시보드 · 강남구 역삼동 12명 · 09:00</div>
+        <div class="body">
+          <div class="b-h">우선 확인 대상</div>
+          <div class="b-row">
+            <span class="p p1">P1</span>
+            <span class="n">#34 김순자 · 82세</span>
+            <span class="s">87</span>
+          </div>
+          <div class="b-row">
+            <span class="p p1">P1</span>
+            <span class="n">#12 이숙자 · 78세</span>
+            <span class="s">82</span>
+          </div>
+          <div class="b-row">
+            <span class="p p2">P2</span>
+            <span class="n">#41 박영자 · 75세</span>
+            <span class="s">78</span>
+          </div>
+        </div>
+      </div>
+      <span class="cta cta-b2g">대시보드 열기 <span class="arrow">→</span></span>
+    </a>
+  </div>
+
+  <section class="strip">
+    <div><div class="k">위험 감지</div><div class="v">2.3<small>h</small></div></div>
+    <div><div class="k">민원 감소</div><div class="v">▼40<small>%</small></div></div>
+    <div><div class="k">기록 작성</div><div class="v">30<small>초</small></div></div>
+    <div><div class="k">이중 입력</div><div class="v">0<small>회</small></div></div>
+  </section>
+
+  <footer class="foot">
+    <span>© 2026 On-Gi · 노인맞춤돌봄서비스 보조 OS</span>
+    <span>"사라지지 않는 온기를, 정부와 함께."</span>
+  </footer>
+</div>
+</body>
+</html>

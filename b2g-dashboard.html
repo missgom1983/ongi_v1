@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>관제 대시보드 · On-Gi B2G</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  body {
+    background: #E8EDF1;
+    min-height: 100vh; min-height: 100dvh;
+    background-image:
+      radial-gradient(ellipse 1000px 600px at 100% 0%, rgba(44,74,107,0.10), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 0% 100%, rgba(79,184,158,0.12), transparent 60%);
+    overflow: hidden;
+  }
+  .stage {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    min-height: 100vh; min-height: 100dvh;
+    padding: 24px;
+  }
+  .titlebar { display: flex; gap: 14px; align-items: center; align-self: flex-start; }
+  .titlebar a {
+    color: #1F2A3A; text-decoration: none; font-size: 13px;
+    background: rgba(255,255,255,0.7); padding: 8px 14px; border-radius: 999px;
+    font-weight: 600; backdrop-filter: blur(10px);
+  }
+  .titlebar h1 { font-size: 18px; font-weight: 700; margin: 0; color: #1F2A3A; letter-spacing: -0.01em; }
+  .titlebar .role { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: #2C4A6B; color: white; font-weight: 700; letter-spacing: 0.06em; }
+
+  .window-shell {
+    width: 100%; max-width: 1500px; height: calc(100vh - 110px); min-height: 700px;
+    background: white; border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(31,42,58,0.18), 0 0 0 1px rgba(31,42,58,0.06);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+
+  /* macOS-like title bar */
+  .window-titlebar {
+    height: 38px; background: #F4F6F9; border-bottom: 1px solid #E5E9EF;
+    display: flex; align-items: center; padding: 0 14px; gap: 14px; flex-shrink: 0;
+  }
+  .traffic { display: flex; gap: 8px; }
+  .traffic div { width: 12px; height: 12px; border-radius: 50%; }
+  .traffic .r { background: #FF5F57; }
+  .traffic .y { background: #FEBC2E; }
+  .traffic .g { background: #28C840; }
+  .url-pill {
+    flex: 1; max-width: 580px; margin: 0 auto;
+    height: 26px; background: white; border-radius: 7px;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px;
+    font-size: 12px; color: #5E6B80; box-shadow: inset 0 0 0 1px #E5E9EF;
+  }
+  .url-pill .lock { color: #2E7D68; }
+
+  .window-body { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="b2g-shell.jsx"></script>
+<script type="text/babel" src="b2g-views.jsx"></script>
+<script type="text/babel" src="b2g-views-2.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+const B2G_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "urgentMode": false,
+  "compact": false,
+  "language": "ko"
+}/*EDITMODE-END*/;
+
+const VIEWS = {
+  d01: { Comp: D01Dashboard, title: '관제 대시보드', sub: 'D01 · 메인 허브' },
+  d02: { Comp: D02Priority, title: '오늘 우선 확인 대상', sub: 'D02 · P1-P4 자동 분류' },
+  u01: { Comp: U01List, title: '대상자 목록', sub: 'U01 · 권역 12명' },
+  u02: { Comp: U02Detail, title: '대상자 상세', sub: 'U02 · #34 김순자 · 7종 신호' },
+  s01: { Comp: S01Schedule, title: '오늘 상담·방문 일정', sub: 'S01 · 1탭 자동화 워크플로' },
+  f02: { Comp: F02Kanban, title: '업무 배정 보드', sub: 'F02 · 카반보드' },
+  r01: { Comp: R01Record, title: '안부확인 기록 초안', sub: 'R01 · AI 자동 생성 ★' },
+  t01: { Comp: T01Report, title: '주간 운영 리포트', sub: 'T01 · 구청 보고용' },
+  i01: { Comp: I01Integration, title: '시스템 연계', sub: 'I01 · 4개 공식 SSO ★★' },
+};
+
+function App() {
+  const [view, setView] = React.useState('d01');
+  const [toast, setToastVal] = React.useState('');
+  const [t, setTweak] = useTweaks(B2G_DEFAULTS);
+
+  React.useEffect(() => {
+    if (toast) {
+      const id = setTimeout(() => setToastVal(''), 2400);
+      return () => clearTimeout(id);
+    }
+  }, [toast]);
+
+  const nav = React.useCallback((to) => setView(to), []);
+  const v = VIEWS[view] || VIEWS.d01;
+  const Comp = v.Comp;
+  const ctx = { nav, setToast: setToastVal, view, tweaks: t };
+
+  return (
+    <div className="stage">
+      <div className="titlebar">
+        <a href="index.html">← 인덱스</a>
+        <h1>관제 대시보드</h1>
+        <span className="role">B2G CARE OS</span>
+      </div>
+
+      <div className="window-shell">
+        <div className="window-titlebar">
+          <div className="traffic"><div className="r"/><div className="y"/><div className="g"/></div>
+          <div className="url-pill">
+            <span className="lock">🔒</span>
+            <span>care.on-gi.go.kr / {v.sub}</span>
+            <span style={{ marginLeft: 'auto', fontSize: 11, color: '#94A0B0' }}>강남구 노인복지센터 · 권역 역삼동</span>
+          </div>
+        </div>
+
+        <div className="window-body">
+          <B2GContext.Provider value={ctx}>
+            <Sidebar current={view} onNav={nav}/>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              <TopBar title={v.title} sub={v.sub}
+                right={<>
+                  <button style={{ padding: '8px 14px', background: '#F4F6F9', borderRadius: 8, fontSize: 13, fontWeight: 600, color: '#2C3A50', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <B2Icon n="search" size={14} color="#5E6B80"/> 검색
+                  </button>
+                </>}/>
+              <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }} key={view}>
+                <Comp/>
+                {toast && (
+                  <div style={{
+                    position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)',
+                    background: 'rgba(15,26,43,0.95)', color: 'white',
+                    padding: '12px 22px', borderRadius: 12, fontSize: 13, fontWeight: 600,
+                    boxShadow: '0 14px 40px rgba(15,26,43,0.3)', zIndex: 100,
+                  }}>{toast}</div>
+                )}
+              </div>
+            </div>
+          </B2GContext.Provider>
+        </div>
+      </div>
+
+      <TweaksPanel title="B2G 관제 Tweaks">
+        <TweakSection label="화면 모드">
+          <TweakToggle label="긴급 알림 모드" value={t.urgentMode} onChange={(v) => setTweak('urgentMode', v)}/>
+          <TweakToggle label="컴팩트 행 높이" value={t.compact} onChange={(v) => setTweak('compact', v)}/>
+        </TweakSection>
+        <TweakSection label="화면 이동">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            <TweakButton label="D01 메인 ★" onClick={() => nav('d01')}/>
+            <TweakButton label="D02 우선순위" onClick={() => nav('d02')}/>
+            <TweakButton label="U01 대상자" onClick={() => nav('u01')}/>
+            <TweakButton label="U02 상세 ★" onClick={() => nav('u02')}/>
+            <TweakButton label="S01 일정" onClick={() => nav('s01')}/>
+            <TweakButton label="F02 카반" onClick={() => nav('f02')}/>
+            <TweakButton label="R01 기록 ★" onClick={() => nav('r01')}/>
+            <TweakButton label="T01 주간" onClick={() => nav('t01')}/>
+            <TweakButton label="I01 SSO ★★" onClick={() => nav('i01')}/>
+          </div>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

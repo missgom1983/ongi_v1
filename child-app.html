@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>자녀 앱 · On-Gi 온기</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  body {
+    background: #E8EDE9;
+    min-height: 100vh; min-height: 100dvh;
+    background-image:
+      radial-gradient(ellipse 900px 700px at 50% 0%, rgba(79,184,158,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 80% 100%, rgba(74,69,101,0.10), transparent 60%);
+    overflow: hidden;
+  }
+  .stage {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh; min-height: 100dvh;
+    padding: 24px; gap: 18px;
+  }
+  .titlebar { display: flex; gap: 14px; align-items: center; }
+  .titlebar a {
+    color: #1F2A3A; text-decoration: none; font-size: 13px;
+    background: rgba(255,255,255,0.7); padding: 8px 14px; border-radius: 999px;
+    font-weight: 600; backdrop-filter: blur(10px);
+  }
+  .titlebar h1 { font-size: 18px; font-weight: 700; margin: 0; color: #1F2A3A; letter-spacing: -0.01em; }
+  .titlebar .role { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: #4FB89E; color: white; font-weight: 700; letter-spacing: 0.06em; }
+  .helper { color: #6B7585; font-size: 12px; text-align: center; max-width: 380px; line-height: 1.5; }
+  @keyframes recBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="child-shell.jsx"></script>
+<script type="text/babel" src="child-screens-a.jsx"></script>
+<script type="text/babel" src="child-screens-b.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+const CHILD_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "darkMode": false,
+  "urgentMode": false,
+  "newStoryBanner": true
+}/*EDITMODE-END*/;
+
+const SCREENS = {
+  home: ChildHome,
+  photoUpload: PhotoUpload,
+  aiPreview: AiPreview,
+  notifications: Notifications,
+  storyPlay: StoryPlay,
+  replyComment: ReplyComment,
+  stories: StoriesCollection,
+  condition: Condition,
+  riskAlert: RiskAlert,
+  medication: MedicationRecord,
+  weeklyReport: WeeklyReport,
+  family: FamilyGroup,
+  proPlan: ProPlan,
+  todayPhoto: TodayPhoto,
+  voiceMsg: VoiceMsg,
+};
+
+function App() {
+  const [screen, setScreen] = React.useState('home');
+  const [toast, setToastVal] = React.useState('');
+  const [t, setTweak] = useTweaks(CHILD_DEFAULTS);
+
+  React.useEffect(() => {
+    if (toast) {
+      const id = setTimeout(() => setToastVal(''), 2200);
+      return () => clearTimeout(id);
+    }
+  }, [toast]);
+
+  const nav = React.useCallback((to) => setScreen(to), []);
+  const ctx = { nav, setToast: setToastVal, screen, tweaks: t };
+  const Comp = SCREENS[screen] || ChildHome;
+
+  // current tab
+  const tab = (() => {
+    if (['photoUpload','aiPreview','todayPhoto','voiceMsg'].includes(screen)) return 'send';
+    if (['storyPlay','stories','notifications','replyComment'].includes(screen)) return 'stories';
+    if (['condition','medication','weeklyReport','riskAlert'].includes(screen)) return 'care';
+    if (['family','proPlan'].includes(screen)) return 'me';
+    return 'home';
+  })();
+
+  return (
+    <div className="stage">
+      <div className="titlebar">
+        <a href="index.html">← 인덱스</a>
+        <h1>자녀 앱</h1>
+        <span className="role">CHILD</span>
+      </div>
+
+      <IOSDevice width={390} height={844} dark={t.darkMode}>
+        <ChildContext.Provider value={ctx}>
+          <div style={{ position: 'absolute', inset: 0 }} key={screen}>
+            <Comp/>
+          </div>
+          <ChildTabBar current={tab} onNav={(id) => {
+            if (id === 'home') nav('home');
+            else if (id === 'send') nav('photoUpload');
+            else if (id === 'stories') nav('notifications');
+            else if (id === 'care') nav('condition');
+            else if (id === 'me') nav('family');
+          }}/>
+          <ChildToast text={toast}/>
+        </ChildContext.Provider>
+      </IOSDevice>
+
+      <div className="helper">
+        💡 홈의 새 이야기 카드 → 어머니 음성 재생, 사진+질문 보내기 → AI 자동 질문, 위험 알림 모드를 켜면 K04 흐름이 보입니다.
+      </div>
+
+      <TweaksPanel title="자녀 앱 Tweaks">
+        <TweakSection label="화면 모드">
+          <TweakToggle label="다크 모드" value={t.darkMode} onChange={(v) => setTweak('darkMode', v)}/>
+          <TweakToggle label="긴급 알림 모드" value={t.urgentMode} onChange={(v) => setTweak('urgentMode', v)}/>
+        </TweakSection>
+        <TweakSection label="빠른 이동">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            <TweakButton label="🏠 홈" onClick={() => nav('home')}/>
+            <TweakButton label="📷 사진 업로드" onClick={() => nav('photoUpload')}/>
+            <TweakButton label="🤖 AI 질문" onClick={() => nav('aiPreview')}/>
+            <TweakButton label="🎙 음성" onClick={() => nav('voiceMsg')}/>
+            <TweakButton label="▶ 이야기 재생" onClick={() => nav('storyPlay')}/>
+            <TweakButton label="📖 자서전" onClick={() => nav('stories')}/>
+            <TweakButton label="❤ 컨디션" onClick={() => nav('condition')}/>
+            <TweakButton label="📊 주간" onClick={() => nav('weeklyReport')}/>
+            <TweakButton label="⚠ 위험 알림" onClick={() => nav('riskAlert')}/>
+            <TweakButton label="⭐ Pro" onClick={() => nav('proPlan')}/>
+          </div>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

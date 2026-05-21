@@ -1,0 +1,59 @@
+/* On-Gi 온기 — Design Tokens */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
+
+:root {
+  /* Brand palette */
+  --ongi-mint: #4FB89E;
+  --ongi-mint-deep: #2E7D68;
+  --ongi-mint-50: #EDF7F4;
+  --ongi-mint-100: #D9EFE7;
+  --ongi-mint-200: #C8E5DB;
+  --ongi-mint-300: #A3D5C2;
+  --ongi-mint-600: #3A9D85;
+  --ongi-mint-700: #2E7D68;
+  --ongi-mint-900: #1F4A3F;
+
+  --ongi-sand: #D9B88C;
+  --ongi-sand-50: #FBF5EC;
+  --ongi-sand-200: #F0E1C7;
+
+  --ongi-slate: #2C4A6B;
+  --ongi-slate-50: #EEF2F6;
+  --ongi-slate-200: #C5D3E0;
+  --ongi-slate-600: #1F3A57;
+
+  --ongi-indigo: #4A4565;
+
+  --ongi-ink: #1F2A3A;
+  --ongi-ink-2: #3E4A5D;
+  --ongi-ink-3: #6B7585;
+  --ongi-ink-4: #98A1AE;
+  --ongi-ink-5: #C8CCD2;
+
+  --ongi-paper: #F5F1E6;
+  --ongi-paper-2: #FAF7EE;
+  --ongi-paper-3: #FDFBF5;
+  --ongi-white: #FFFFFF;
+
+  /* Priority */
+  --ongi-p1: #C0392B;     /* 긴급 */
+  --ongi-p1-bg: #FCEAE7;
+  --ongi-p2: #D88A2C;     /* 당일 */
+  --ongi-p2-bg: #FBF1E0;
+  --ongi-p3: #4F6F94;     /* 예정 */
+  --ongi-p3-bg: #E8EEF5;
+  --ongi-p4: #4FB89E;     /* 일반 */
+  --ongi-p4-bg: #E9F5F0;
+
+  --ongi-red: #B85C3E;
+  --ongi-red-50: #FBEEE9;
+
+  /* Typography */
+  --font: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: var(--font); -webkit-font-smoothing: antialiased; }
+body { color: var(--ongi-ink); word-break: keep-all; }
+button { font-family: inherit; cursor: pointer; border: 0; background: none; padding: 0; color: inherit; }
+input, textarea { font-family: inherit; }

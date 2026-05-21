@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>어머니 앱 · On-Gi 온기</title>
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  body {
+    background: #E8E2D2;
+    min-height: 100vh; min-height: 100dvh;
+    background-image:
+      radial-gradient(ellipse 900px 700px at 50% 0%, rgba(79,184,158,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 80% 100%, rgba(217,184,140,0.16), transparent 60%);
+    overflow: hidden;
+  }
+
+  .stage {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh; min-height: 100dvh;
+    padding: 24px; gap: 18px;
+  }
+  .titlebar { display: flex; gap: 14px; align-items: center; }
+  .titlebar a {
+    color: #1F2A3A; text-decoration: none; font-size: 13px;
+    background: rgba(255,255,255,0.7); padding: 8px 14px; border-radius: 999px;
+    font-weight: 600; backdrop-filter: blur(10px);
+  }
+  .titlebar h1 { font-size: 18px; font-weight: 700; margin: 0; color: #1F2A3A; letter-spacing: -0.01em; }
+  .titlebar .role { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: #D9B88C; color: #1F2A3A; font-weight: 700; letter-spacing: 0.06em; }
+
+  .helper {
+    color: #6B7585; font-size: 12px; text-align: center; max-width: 380px;
+    line-height: 1.5;
+  }
+
+  /* keyframes for screens */
+  @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bannerIn { from { opacity: 0; transform: translateY(-20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes waveDance { from { transform: scaleY(0.4); } to { transform: scaleY(1); } }
+  @keyframes recBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes avPulse { 0% { box-shadow: 0 0 0 0 rgba(79,184,158,0.45); } 70% { box-shadow: 0 0 0 18px rgba(79,184,158,0); } 100% { box-shadow: 0 0 0 0 rgba(79,184,158,0); } }
+  @keyframes callPulse { 0% { box-shadow: 0 18px 50px rgba(79,184,158,0.4), 0 0 0 0 rgba(79,184,158,0.5); } 70% { box-shadow: 0 18px 50px rgba(79,184,158,0.4), 0 0 0 22px rgba(79,184,158,0); } 100% { box-shadow: 0 18px 50px rgba(79,184,158,0.4), 0 0 0 0 rgba(79,184,158,0); } }
+  @keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+
+  /* screen fade */
+  .screen-enter {
+    opacity: 1;
+    animation: screenIn 0.32s cubic-bezier(0.2,0.8,0.2,1);
+  }
+  @keyframes screenIn { 0% { opacity: 0; transform: translateX(12px); } 100% { opacity: 1; transform: translateX(0); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="parent-shell.jsx"></script>
+<script type="text/babel" src="parent-screens.jsx"></script>
+
+<script type="text/babel" data-presets="react">
+const PARENT_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "darkMode": false,
+  "language": "ko",
+  "urgentMode": false,
+  "showLockscreen": false
+}/*EDITMODE-END*/;
+
+const SCREEN_MAP = {
+  home: ParentHome,
+  s01: TodayQuestion,
+  recording: Recording,
+  reviewRec: ReviewRec,
+  photoQ: PhotoQuestion,
+  mood: MoodCheck,
+  stories: MyStories,
+  storyDetail: StoryDetail,
+  received: Received,
+  family: Family,
+  inCall: InCall,
+  callEnd: CallEnd,
+  medication: Medication,
+  help: Help,
+  emergency: Emergency,
+  lockscreen: Lockscreen,
+};
+
+function App() {
+  const [screen, setScreen] = React.useState('home');
+  const [params, setParams] = React.useState({});
+  const [stack, setStack] = React.useState(['home']);
+  const [toast, setToast] = React.useState('');
+  const [banner, setBanner] = React.useState(false);
+  const [appState] = React.useState({ motherName: '김순자' });
+  const [t, setTweak] = useTweaks(PARENT_DEFAULTS);
+
+  // Toast auto-dismiss
+  React.useEffect(() => {
+    if (toast) {
+      const tt = setTimeout(() => setToast(''), 2500);
+      return () => clearTimeout(tt);
+    }
+  }, [toast]);
+
+  // Lockscreen via tweak
+  React.useEffect(() => {
+    if (t.showLockscreen) { setScreen('lockscreen'); }
+  }, [t.showLockscreen]);
+
+  // Demo banner when on home for first time (one-time)
+  React.useEffect(() => {
+    if (screen === 'home') {
+      const id = setTimeout(() => setBanner(true), 800);
+      const hide = setTimeout(() => setBanner(false), 5000);
+      return () => { clearTimeout(id); clearTimeout(hide); };
+    }
+  }, [screen]);
+
+  const nav = React.useCallback((to, p = {}) => {
+    setStack(s => [...s, to]);
+    setScreen(to);
+    setParams(p);
+  }, []);
+
+  const Comp = SCREEN_MAP[screen] || ParentHome;
+  const contextValue = { nav, setToast, state: appState, screen, tweaks: t };
+
+  return (
+    <div className="stage">
+      <div className="titlebar">
+        <a href="index.html">← 인덱스</a>
+        <h1>어머니 앱</h1>
+        <span className="role">PARENT</span>
+      </div>
+
+      <IOSDevice width={390} height={844} dark={t.darkMode}>
+        <AppContext.Provider value={contextValue}>
+          <div style={{ position: 'absolute', inset: 0 }} key={screen}>
+            <Comp {...params} story={params.story || params} />
+          </div>
+          {!['inCall','emergency','lockscreen','recording'].includes(screen) && (
+            <BottomTab current={
+              screen === 'home' ? 'home' :
+              screen === 'stories' || screen === 'storyDetail' ? 'stories' :
+              screen === 'family' || screen === 'inCall' || screen === 'callEnd' ? 'family' :
+              screen === 'help' || screen === 'emergency' ? 'help' : ''
+            } onNav={(id) => {
+              if (id === 'home') nav('home');
+              else if (id === 'stories') nav('stories');
+              else if (id === 'family') nav('family');
+              else if (id === 'help') nav('help');
+            }}/>
+          )}
+          <NotificationBanner
+            visible={banner && screen === 'home'}
+            title="딸 원영가 보낸 새 사진"
+            body="3장 도착 · 방금 전"
+            onTap={() => { setBanner(false); nav('received'); }}
+          />
+          <Toast text={toast}/>
+        </AppContext.Provider>
+      </IOSDevice>
+
+      <div className="helper">
+        💡 홈 화면의 큰 카드를 눌러보세요. 잠금화면 위젯, 녹음 → 보내기, 응급 119, 약 알림 → 완료 등 모든 흐름을 체험할 수 있어요.
+      </div>
+
+      <TweaksPanel title="어머니 앱 Tweaks">
+        <TweakSection label="화면 모드">
+          <TweakToggle label="다크 모드" value={t.darkMode} onChange={(v) => setTweak('darkMode', v)}/>
+          <TweakToggle label="긴급 알림 모드" value={t.urgentMode} onChange={(v) => setTweak('urgentMode', v)}/>
+          <TweakToggle label="잠금화면 미리보기" value={t.showLockscreen} onChange={(v) => { setTweak('showLockscreen', v); if (!v && screen === 'lockscreen') nav('home'); }}/>
+        </TweakSection>
+        <TweakSection label="빠른 이동">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            <TweakButton label="📞 통화 흐름" onClick={() => nav('family')}/>
+            <TweakButton label="🎙 녹음 흐름" onClick={() => nav('s01')}/>
+            <TweakButton label="📷 사진 받기" onClick={() => nav('received')}/>
+            <TweakButton label="📖 자서전" onClick={() => nav('stories')}/>
+            <TweakButton label="💊 약 알림" onClick={() => nav('medication')}/>
+            <TweakButton label="🚨 응급" onClick={() => nav('emergency')}/>
+          </div>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
